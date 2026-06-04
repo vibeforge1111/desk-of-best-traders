@@ -64,8 +64,17 @@ Examples:
     parser.add_argument("--history-limit", type=int, default=10, help="Number of history entries")
     parser.add_argument("--list", "-l", action="store_true", help="List all desk members")
     parser.add_argument("--timeout", type=int, default=180, help="LLM timeout in seconds")
+    parser.add_argument("--version", action="store_true", help="Show version and exit")
+    parser.add_argument("--json-output", action="store_true", help="Output response as JSON")
+    parser.add_argument("--quiet", "-q", action="store_true", help="Suppress decorative output")
 
     args = parser.parse_args()
+
+    # --version: show and exit
+    if args.version:
+        print("Desk of Best Traders CLI v2.1.0")
+        print("11 legendary traders as analytical lenses")
+        return
 
     # --list: show members
     if args.list:
@@ -76,7 +85,20 @@ Examples:
     if args.history:
         entries = load_history(limit=args.history_limit)
         if not entries:
-            print("\nNo decision history yet. Use --save to record decisions.\n")
+            if not args.quiet:
+                print("\nNo decision history yet. Use --save to record decisions.\n")
+            return
+
+        if args.json_output:
+            import json as _json
+            print(_json.dumps([{
+                "timestamp": d.timestamp,
+                "mode": d.mode,
+                "member": d.member,
+                "question": d.question,
+                "response_preview": d.response[:200],
+                "elapsed_s": d.elapsed_s,
+            } for d in entries], indent=2))
             return
 
         print(f"\n=== Desk Decision History ({len(entries)} entries) ===\n")
@@ -122,11 +144,12 @@ Examples:
         "war_room": "WAR ROOM",
     }
     label = mode_labels.get(mode, mode.upper())
-    print(f"\n{'=' * 60}")
-    print(f"  DESK OF BEST TRADERS -- {label}")
-    print(f"{'=' * 60}")
-    print(f"\n  Q: {question}\n")
-    print("  Consulting the desk...\n")
+    if not args.quiet:
+        print(f"\n{'=' * 60}")
+        print(f"  DESK OF BEST TRADERS -- {label}")
+        print(f"{'=' * 60}")
+        print(f"\n  Q: {question}\n")
+        print("  Consulting the desk...\n")
 
     # Consult
     decision = consult_desk(
@@ -138,7 +161,20 @@ Examples:
 
     # Display
     if decision.mode == "error":
-        print(f"  Error: {decision.response}\n")
+        msg = f"  Error: {decision.response}\n"
+        print(msg)
+        return
+
+    if args.json_output:
+        import json as _json
+        print(_json.dumps({
+            "question": decision.question,
+            "mode": decision.mode,
+            "member": decision.member,
+            "response": decision.response,
+            "timestamp": decision.timestamp,
+            "elapsed_s": decision.elapsed_s,
+        }, indent=2))
         return
 
     print(decision.response)
