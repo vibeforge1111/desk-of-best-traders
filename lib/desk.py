@@ -594,8 +594,7 @@ def _call_desk_llm(combined_prompt: str, timeout: int = 180) -> str:
                 result = subprocess.run(
                     [
                         "powershell", "-NoProfile", "-Command",
-                        f'Get-Content -Raw -Encoding UTF8 "{tmp}" | '
-                        f'claude -p --output-format text',
+                        f'[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Content -Raw -Encoding UTF8 "{tmp}" | claude -p --output-format text',
                     ],
                     capture_output=True,
                     text=True,
