@@ -562,6 +562,8 @@ def save_decision(decision: DeskDecision) -> None:
 
 
 def load_history(limit: int = 10) -> List[DeskDecision]:
+    if limit <= 0:
+        return []
     if not DECISIONS_FILE.exists():
         return []
     entries = []
@@ -594,7 +596,7 @@ def _call_desk_llm(combined_prompt: str, timeout: int = 180) -> str:
                 result = subprocess.run(
                     [
                         "powershell", "-NoProfile", "-Command",
-                        f'Get-Content -Raw -Encoding UTF8 "{tmp}" | '
+                        f'Get-Content -Raw -Encoding UTF8 \'{tmp}\' | '
                         f'claude -p --output-format text',
                     ],
                     capture_output=True,
@@ -879,6 +881,10 @@ def consult_desk(
     start = time.time()
     response = _call_desk_llm(prompt, timeout=timeout)
     elapsed = time.time() - start
+
+    # Detect LLM error responses and mark as error before saving
+    if response.startswith(("[LLM Error]", "[Timeout]", "[Error]")):
+        mode = "error"
 
     return DeskDecision(
         question=question,

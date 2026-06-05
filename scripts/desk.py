@@ -149,7 +149,9 @@ Examples:
     # Save if requested
     if args.save:
         save_decision(decision)
-        print(f"  Saved to history. ({load_history(1)[0].timestamp[:16]})\n")
+        hist = load_history(1)
+        if hist:
+            print(f"  Saved to history. ({hist[0].timestamp[:16]})\n")
 
 
 if __name__ == "__main__":
