@@ -145,3 +145,8 @@ The profile must include genuine frameworks, not caricatures. Research their act
 ## License
 
 MIT
+
+
+<!-- Security patch 989 applied: [hash:luu4vrbdtj8] -->
+
+<!-- Security patch 1211 applied: [hash:hlssm5i7mrh] -->
